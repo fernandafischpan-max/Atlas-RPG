@@ -1,0 +1,10 @@
+CREATE TABLE recovery_codes(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, code_hash TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE membership_history(world_id TEXT NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,first_joined INTEGER NOT NULL,last_joined INTEGER NOT NULL,left_at INTEGER,PRIMARY KEY(world_id,user_id));
+INSERT INTO membership_history SELECT world_id,user_id,joined_at,joined_at,NULL FROM members;
+CREATE TRIGGER track_join AFTER INSERT ON members BEGIN INSERT INTO membership_history VALUES(NEW.world_id,NEW.user_id,NEW.joined_at,NEW.joined_at,NULL) ON CONFLICT(world_id,user_id) DO UPDATE SET last_joined=excluded.last_joined,left_at=NULL; END;
+CREATE TRIGGER track_leave AFTER DELETE ON members BEGIN UPDATE membership_history SET left_at=CAST(unixepoch()*1000 AS INTEGER) WHERE world_id=OLD.world_id AND user_id=OLD.user_id; END;
+ALTER TABLE worlds ADD COLUMN event_categories TEXT NOT NULL DEFAULT '["economic"]';
+CREATE TABLE fiscal_policies(world_id TEXT NOT NULL,entity_id TEXT NOT NULL,tax_rate REAL NOT NULL CHECK(tax_rate BETWEEN 0 AND 1),spending_rate REAL NOT NULL CHECK(spending_rate BETWEEN 0 AND 1),debt REAL NOT NULL DEFAULT 0 CHECK(debt>=0),balance REAL,year INTEGER NOT NULL,PRIMARY KEY(world_id,entity_id),FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id));
+CREATE TABLE territorial_control(world_id TEXT NOT NULL,entity_id TEXT NOT NULL,controller TEXT NOT NULL,war_id TEXT REFERENCES wars(id),status TEXT NOT NULL CHECK(status IN ('occupied','transferred')),PRIMARY KEY(world_id,entity_id),FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id),FOREIGN KEY(world_id,controller) REFERENCES world_countries(world_id,entity_id));
+ALTER TABLE votes ADD COLUMN territory TEXT;
+ALTER TABLE votes ADD COLUMN transfer_to TEXT;

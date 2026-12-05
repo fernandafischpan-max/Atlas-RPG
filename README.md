@@ -1,5 +1,7 @@
 # ATLAS — Geopolítica histórica / Historical geopolitics
 
+**Atualização 0.6.0:** consulte [ATLAS-0.6.md](ATLAS-0.6.md) para as novas funcionalidades, testes e limitações atuais. A descrição 0.4.0 abaixo documenta a fase anterior.
+
 **Versão 0.4.0 — protótipo funcional, não versão 1.0 de produção.** O código inclui as quatro migrações e o desenvolvimento acumulado. `REQUISITOS.txt` contém o escopo original; `PROGRESSO.md` e `CHANGELOG-HISTORICO.md` documentam as etapas anteriores. O principal bloqueio é a ausência das bases históricas originais. Não há indicadores ou mapas históricos verificados incluídos.
 
 ## Instalação para iniciantes
