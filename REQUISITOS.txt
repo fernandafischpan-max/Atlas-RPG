@@ -1,0 +1,455 @@
+Quero que você desenvolva um site/app completo de jogo de estratégia geopolítica histórica, em português e inglês. O projeto deve ser funcional, organizado, seguro e preparado para crescer.
+
+IMPORTANTE: não responda apenas com uma ideia, um plano, um protótipo visual ou trechos soltos de código. Primeiro examine os arquivos que já existem no projeto. Depois implemente o sistema dentro do projeto, etapa por etapa, execute os testes e corrija os erros encontrados. Não afirme que compilou, testou ou verificou algo se você não tiver realmente feito isso.
+
+Explique as etapas com linguagem simples, como para uma pessoa iniciante, mas continue trabalhando sem parar para pedir autorização entre cada etapa. Se faltar uma decisão importante, adote a opção mais coerente com as regras abaixo e registre essa escolha na documentação. Faça perguntas somente se for realmente impossível continuar sem a resposta.
+
+# 1. Objetivo do jogo
+
+Crie uma plataforma multiplayer de estratégia histórica. Cada servidor representa um mundo independente, com sua própria época, mapa, jogadores, países, decisões, guerras, alianças, economia e memória histórica.
+
+O jogador deverá poder:
+- Criar uma conta e fazer login.
+- Criar servidores públicos ou privados.
+- Entrar em servidores públicos ou acessar servidores privados por uma chave.
+- Ver os servidores que criou e aqueles aos quais entrou.
+- Escolher ou receber um país, conforme as regras do administrador.
+- Enviar decisões políticas, econômicas, religiosas, diplomáticas e militares.
+- Acompanhar os efeitos das decisões ao longo do tempo.
+- Negociar, criar alianças, participar de guerras, comerciar e votar em tratados.
+
+A plataforma deve funcionar em português e inglês. O idioma deve poder ser alterado na interface e as informações importantes do jogo devem ter tradução.
+
+# 2. Corrija os erros da implementação anterior
+
+Não repita estes problemas:
+- Não use uma lista de apenas 8 ou 9 países. O jogo deve ter um catálogo mundial tão completo quanto os dados confiáveis disponíveis para cada época.
+- Não use fronteiras modernas fingindo que são fronteiras históricas.
+- Não invente indicadores e não apresente estimativas como dados verificados.
+- Não faça todos os países sem jogador perderem guerras automaticamente.
+- Não aplique limites de decisões incompatíveis com as regras abaixo.
+- Não use JSON local como banco de dados principal para um sistema multiplayer.
+- Não coloque chaves de API no navegador nem no código-fonte público.
+- Não deixe botões sem funcionamento, formulários decorativos ou telas que não estejam conectadas ao backend.
+- Não diga que a IA está funcionando de verdade se o sistema estiver usando apenas regras heurísticas.
+- Não declare que o projeto está concluído enquanto houver erros de compilação, erros críticos ou funções principais sem implementação.
+
+# 3. Servidores, contas e permissões
+
+Implemente:
+- Cadastro, login, logout e recuperação de senha, se o ambiente permitir.
+- Senhas armazenadas com algoritmo seguro de hash.
+- Sessões seguras e permissões verificadas no servidor.
+- Criação de servidores públicos ou privados.
+- Chave de acesso aleatória para cada servidor privado; o administrador pode gerar uma nova chave.
+- Página de servidores públicos e entrada por chave.
+- Histórico dos servidores criados e acessados pelo usuário.
+- O criador do servidor pode jogar nele também.
+- O criador é o administrador principal e pode atribuir países aos jogadores.
+- O administrador define a época, a duração do ano do jogo, as regras do servidor, a visibilidade e outras configurações.
+- O administrador pode pausar ou retomar o tempo do servidor, mas não deve avançar anos manualmente. A passagem dos anos deve respeitar o sistema de tempo e participação definido.
+- O administrador pode remover participantes, alterar configurações e escolher o tempo-limite para votações.
+
+Use permissões no backend, não apenas esconda botões no frontend.
+
+# 4. Épocas e países
+
+As épocas iniciais disponíveis são:
+- 1914
+- 1933
+- 1962
+- 2000
+
+O administrador escolhe uma época ao criar o servidor. Cada país deve iniciar com indicadores correspondentes à época escolhida, não com valores atuais aplicados retroativamente.
+
+Use dados históricos reais e fontes confiáveis sempre que disponíveis. Para cada dado, armazene:
+- Valor.
+- Unidade.
+- Ano de referência.
+- Fonte.
+- Nível de confiança ou indicação de estimativa.
+- Observações necessárias para explicar mudanças de fronteira, territórios ou incerteza histórica.
+
+Não misture unidades incompatíveis. Mostre claramente se o valor econômico é PIB nominal, PIB em paridade de poder de compra ou outra medida, e qual moeda ou unidade foi utilizada.
+
+Não crie números “realistas” sem fonte. Se um dado não estiver disponível:
+1. Procure dados incluídos no projeto ou em fontes de dados confiáveis disponíveis no ambiente.
+2. Se não conseguir verificá-lo, marque-o como estimativa ou indisponível.
+3. Mostre a fonte e a incerteza na interface.
+4. Nunca chame um valor estimado de “real” ou “verificado”.
+
+O catálogo deve representar as entidades políticas existentes na época escolhida, incluindo impérios, países, colônias, territórios e países que ainda não existiam como Estados independentes. Quando necessário, modele um império como uma entidade histórica própria, em vez de fingir que seus territórios tinham as fronteiras de países atuais.
+
+O mapa deve mostrar fronteiras históricas quando houver dados confiáveis. Quando não houver:
+- Mostre que a representação é uma aproximação.
+- Informe claramente a limitação.
+- Não rotule fronteiras modernas como históricas.
+- Permita que o projeto possa receber arquivos de dados históricos melhores no futuro.
+
+Use uma biblioteca e uma fonte de mapa adequadas ao projeto. Evite depender de uma URL externa que possa desaparecer durante o jogo. Se usar dados de mapa externos, explique como instalá-los ou armazená-los localmente.
+
+# 5. Indicadores e passagem do tempo
+
+Ao iniciar, carregue os indicadores históricos da época selecionada. Separe claramente:
+- Dados históricos de referência.
+- Indicadores atuais do mundo simulado.
+- Modificadores causados por decisões, guerras, comércio, eventos e mudanças políticas.
+
+O mundo simulado deve avançar ano a ano. O administrador escolhe quanto tempo real corresponde a um ano de jogo. A configuração deve ser validada e não pode resultar em cronômetros impossíveis ou perigosos.
+
+Para um país controlado por jogador:
+- As decisões do jogador podem alterar seus indicadores.
+- Se o jogador não fizer mudanças nem enviar uma decisão, os indicadores devem seguir a referência histórica correspondente quando houver dados confiáveis.
+- Se não houver referência histórica adequada, mantenha o último valor e marque isso claramente; não invente uma série histórica.
+
+Não sobrescreva as decisões do jogador com os dados históricos. Guarde a linha histórica de referência separada da linha alternativa criada pelo jogo, para que seja possível comparar as duas.
+
+O servidor deve permitir:
+- Pausa e retomada pelo administrador.
+- Duração configurável do ano do jogo.
+- Registro de cada avanço na memória do servidor.
+- Uma opção explícita para o jogador declarar “não farei nada neste ano”.
+- Uma ausência de resposta não deve ser confundida com “não farei nada”.
+- Use a regra de participação de 50%: o ano pode avançar automaticamente quando pelo menos metade dos jogadores com país atribuído tiver enviado uma decisão ou declarado explicitamente que não fará nada.
+- Se a participação não atingir 50%, aguarde. O administrador pode pausar o servidor, mas não pode ignorar silenciosamente as regras de passagem do tempo.
+- Mostre a participação e o estado do cronômetro de forma clara.
+
+# 6. Decisões dos jogadores
+
+Cada jogador pode enviar até 12 decisões por ano do jogo. Há um limite de uma declaração de guerra por país por ano. A declaração de guerra conta como uma das 12 decisões.
+
+O mesmo país não pode participar de várias guerras simultâneas. Isso vale para o país atacante e para o defensor: um país envolvido numa guerra ativa não pode iniciar ou entrar em outra até que a guerra termine.
+
+As decisões devem ser escritas em linguagem livre. Devem poder incluir, por exemplo:
+- Leis, reformas, eleições, mudanças de governo e políticas sociais.
+- Impostos, orçamento, infraestrutura, indústria, agricultura e educação.
+- Pesquisa, tecnologia e recursos.
+- Diplomacia, alianças, comércio e tratados.
+- Mobilização, defesa, invasões e outras ações militares permitidas pelo jogo.
+- Mudanças de ideologia, religião oficial e políticas religiosas.
+- Golpes de Estado e ações anticonstitucionais, com avaliação de plausibilidade e consequências.
+- Criação de países-fantoches, relações coloniais e mudanças territoriais, quando forem plausíveis dentro das regras do jogo.
+
+Não limite o texto a uma lista fixa de ações. O sistema deve avaliar pedidos novos, mas precisa verificar plausibilidade histórica, recursos, tempo, capacidade do país e regras da plataforma.
+
+Toda decisão deve:
+- Ser registrada com autor, país, servidor, ano e data.
+- Ser avaliada pelo agente de IA do jogo.
+- Receber uma explicação clara sobre viabilidade, custos, riscos, efeitos imediatos e possíveis efeitos futuros.
+- Ter seus efeitos registrados na memória do servidor.
+- Poder ser consultada depois pelo jogador e pelo administrador.
+- Não produzir efeitos numéricos arbitrários ou ilimitados.
+
+Não permita que a IA aplique números fora de limites configurados. O servidor deve validar a resposta da IA antes de alterar os dados do jogo.
+
+# 7. Agente de IA independente
+
+O agente de IA é um componente exclusivo da plataforma do jogo. Ele não pode depender de uma conversa aberta no Claude nem exigir que uma pessoa deixe o Claude rodando.
+
+Crie uma camada de integração com provedor configurável pelo administrador do sistema:
+- O provedor e o modelo devem ser configurados no servidor por variáveis de ambiente.
+- A chave secreta nunca deve aparecer no navegador, nas respostas da API ou no repositório.
+- O sistema deve permitir trocar de provedor sem reescrever a lógica do jogo.
+- Se o provedor não estiver configurado, deixe claro que a IA real está indisponível. Não finja que um avaliador de palavras-chave é uma IA.
+- Se houver um modo alternativo, identifique-o claramente como modo de regras locais e não como IA.
+- Guarde erros e tentativas da IA para diagnóstico, sem expor segredos.
+
+O agente deve:
+- Avaliar decisões com o contexto histórico do ano.
+- Consultar os indicadores do país, as decisões anteriores, a memória do servidor, os conflitos, as alianças e os recursos disponíveis.
+- Explicar consequências plausíveis sem favorecer automaticamente uma ideologia.
+- Avaliar desafios e críticas de diferentes sistemas de governo e ideologias de maneira equilibrada.
+- Considerar soluções propostas pelo jogador. Se a solução for plausível, explique como ela pode responder às críticas e quais riscos permanecem.
+- Avaliar religiões, mudanças religiosas e liberdade religiosa sem preconceito contra grupos religiosos.
+- Ajudar a resolver decisões diplomáticas e a simulação anual.
+- Atualizar indicadores e memória somente por meio de efeitos estruturados que o backend valida.
+- Não tomar decisões políticas por um país controlado por uma pessoa.
+- Não inventar dados históricos nem afirmar certeza onde houver incerteza.
+- Não usar conteúdo da partida de um servidor para alterar outro servidor.
+
+A resposta do agente deve seguir um formato estruturado validado pelo backend. Se vier inválida, incompleta ou fora dos limites, não aplique seus efeitos automaticamente.
+
+# 8. Países sem jogador e guerras
+
+Países sem jogador devem usar seus indicadores históricos reais ou as melhores estimativas claramente identificadas para a época. Não use a regra de que todos têm o poder militar do Camboja de 2026.
+
+É permitido que dois países sem jogador entrem em guerra.
+
+Regras de guerra:
+- A força militar deve considerar dados da época, como efetivo, equipamentos disponíveis, indústria, tecnologia, orçamento, suprimentos, logística, terreno, liderança e situação política, conforme os dados existirem.
+- Não use um simples sorteio como principal forma de resolver uma guerra.
+- Não faça um país sem jogador perder automaticamente só por não ter jogador.
+- Em conflito entre um país de jogador e um país sem jogador, compare as forças e as condições reais do jogo. A força militar comparada é importante, mas o resultado também deve considerar logística, terreno, suprimentos, tecnologia, objetivos e outras condições plausíveis.
+- Em guerra entre dois jogadores, simule uma campanha de invasão em vários passos do jogo, não uma vitória instantânea. Mostre avanço, recuo, ocupação, perdas, desgaste, suprimentos e mudanças no controle territorial.
+- Em guerra entre dois países sem jogador, permita uma resolução coerente com os indicadores e o contexto histórico do jogo.
+- Mostre no mapa o efetivo militar ou a força de cada lado de forma clara, junto às frentes de combate, ocupações e mudanças territoriais.
+- Não mostre uma precisão falsa quando os dados forem estimados.
+- A ocupação pode acontecer durante a guerra. A anexação definitiva e os termos finais devem seguir as regras do tratado de paz e da votação descritas abaixo.
+- Registre todas as batalhas e alterações na memória do servidor.
+- Implemente condições de fim de guerra, rendição, trégua, cessar-fogo e tratado de paz.
+- A IA não deve criar instruções operacionais reais de violência. Mantenha o sistema como simulação histórica e de jogo.
+
+# 9. Alianças, diplomacia e votações
+
+Implemente:
+- Propostas de aliança entre jogadores.
+- Aceitação ou recusa da proposta pelo país-alvo.
+- Rompimento de alianças.
+- Tratados e acordos diplomáticos.
+- Propostas de paz e cessar-fogo.
+- Registro de propostas, respostas e acordos.
+- Uma tela de diplomacia fácil de entender.
+
+Tratados de paz após uma guerra devem ser decididos por votação no servidor:
+- Todos os jogadores do servidor podem votar.
+- O administrador define o prazo antes de abrir a votação.
+- A interface deve mostrar quem votou e o tempo restante, respeitando a privacidade configurada.
+- O administrador define a regra de aprovação, por exemplo, maioria simples, antes de iniciar a votação.
+- Mostre o resultado, o número de votos e o tratamento de abstenções e jogadores que não votaram.
+- Não aplique um tratado antes de a votação terminar e o resultado ser validado.
+- Se um prazo terminar sem votos suficientes, siga uma regra configurada previamente e visível a todos; não invente o resultado silenciosamente.
+
+# 10. Economia, recursos, comércio, colônias e países-fantoches
+
+Implemente um sistema de economia que possa crescer por etapas e permita administrar:
+- População e mão de obra.
+- Alimentos e água, quando houver dados apropriados.
+- Energia, petróleo, carvão e outros recursos relevantes à época.
+- Minerais, ferro, aço e matérias-primas.
+- Dinheiro, orçamento, impostos, despesas e dívida.
+- Produção, capacidade industrial, importações e exportações.
+- Estoques, consumo e rotas de comércio, quando aplicável.
+
+Os recursos disponíveis devem fazer sentido para a época. Não exiba recursos modernos em anos nos quais não existiam.
+
+Comércio internacional:
+- Jogadores podem propor acordos de comércio a outros países.
+- Cada acordo deve indicar produtos, quantidades, duração, preço ou condições e eventuais contrapartidas.
+- A outra parte precisa aceitar antes de o acordo ser ativado.
+- Registre entregas, faltas, cancelamentos e consequências econômicas.
+- Permita comércio com países sem jogador por meio do agente e das regras do jogo, mas deixe claro quando a resposta for simulada.
+
+Países-fantoches e relações coloniais:
+- Permita criá-los ou administrá-los quando houver um plano plausível e as regras do servidor permitirem.
+- O país dominante pode controlar aspectos da política externa de acordo com o tipo de relação.
+- O país dominante pode receber recursos periódicos do país subordinado.
+- A transferência deve ser configurável conforme o período e ocorrer a cada quatro meses do jogo. Se o ano do jogo tiver quatro ciclos de quatro meses, o sistema deve mostrar esses ciclos de maneira consistente com o relógio do servidor.
+- Não confunda “quatro meses do jogo” com um dia real. A correspondência entre tempo real e tempo do jogo deve ser definida pelo calendário e pelas configurações do servidor.
+- A transferência precisa respeitar a produção, os estoques e a capacidade do país subordinado; não permita extração infinita.
+- Inclua custos, instabilidade, resistência, revoltas e consequências políticas e internacionais.
+- Permita que o país subordinado resista, negocie autonomia ou busque independência.
+- Mostre claramente no mapa e na página política qual é o país dominante e qual é o subordinado.
+
+# 11. Política, ideologia e religião
+
+Permita que o jogador proponha mudanças de governo, reformas, mudança de ideologia, religião oficial ou políticas religiosas.
+
+O jogador pode propor mudanças por meios constitucionais ou anticonstitucionais, inclusive golpes de Estado. O sistema deve avaliar:
+- Apoio popular e das elites.
+- Controle das instituições.
+- Forças de segurança e forças armadas.
+- Estabilidade e legitimidade.
+- Consequências internas e diplomáticas.
+- Possibilidade de sucesso, fracasso, reação ou guerra civil.
+
+Não proíba automaticamente uma mudança por ser anticonstitucional; avalie sua plausibilidade e consequências.
+
+Religião:
+- Permita alterar a religião oficial quando aplicável.
+- Permita criar religiões fictícias com descrição e regras definidas no jogo.
+- Respeite liberdade religiosa e trate comunidades com dignidade.
+- Modele efeitos sociais e políticos plausíveis, sem ridicularizar ou favorecer religiões reais.
+
+Ideologias e formas de governo:
+- Não aplique penalidades fixas a uma ideologia apenas por seu nome.
+- Mostre críticas, limitações e desafios possíveis de forma equilibrada.
+- Analise as soluções apresentadas pelo jogador.
+- Se as soluções forem plausíveis, incorpore-as à simulação e explique seus objetivos e limites.
+- Considere, quando pertinente, problemas de planejamento econômico, incentivos, concentração de poder, estabilidade, direitos, distribuição de recursos e capacidade administrativa.
+
+# 12. Eventos
+
+O administrador escolhe quais categorias de eventos podem ocorrer no servidor.
+
+Eventos raros e inesperados podem ter uma chance-base de 0,5%, conforme a configuração do servidor. A chance deve ser transparente para o administrador e não deve gerar eventos absurdos ou impossíveis para a época.
+
+Todos os eventos devem:
+- Ter contexto histórico e causas plausíveis.
+- Ser registrados na memória.
+- Ter consequências explicadas.
+- Respeitar as regras da plataforma e do servidor.
+- Não sobrescrever decisões humanas sem explicação.
+
+# 13. Interface e experiência do usuário
+
+Crie uma interface bonita, moderna, responsiva e fácil de usar em computador e celular.
+
+Quero:
+- Tema claro e tema escuro.
+- Opção de alternar entre temas.
+- Painel principal com mapa e informações importantes.
+- Navegação simples por abas ou páginas.
+- Mapa interativo.
+- Página de cada país.
+- Página de decisões.
+- Página de economia e recursos.
+- Página de diplomacia, alianças e guerras.
+- Página de memória e histórico.
+- Página de administração do servidor.
+- Indicadores militares detalhados numa página separada.
+- Outros indicadores detalhados em páginas separadas.
+
+Evite poluição visual. Não coloque todos os indicadores, gráficos, listas, eventos e mensagens em uma única tela. Mostre primeiro o essencial e deixe os detalhes disponíveis ao clicar.
+
+A interface deve incluir:
+- Uma legenda clara do mapa.
+- Estado do ano, cronômetro e participação.
+- Países com jogador e sem jogador.
+- Fronteiras e ocupações sem confusão visual.
+- Avisos de estimativa e fontes.
+- Mensagens de erro úteis e compreensíveis.
+- Confirmação para ações importantes, como declarar guerra ou dissolver uma aliança.
+- Estados de carregamento, erro e tela vazia.
+- Navegação por teclado e contraste suficiente.
+
+# 14. Arquitetura e tecnologia
+
+Antes de escolher tecnologias, examine o projeto existente. Preserve o que estiver funcionando e explique mudanças importantes.
+
+Se o projeto estiver vazio, escolha uma arquitetura moderna, segura e adequada a um jogo multiplayer, por exemplo:
+- Frontend em React com TypeScript.
+- Backend em Node.js com TypeScript.
+- Banco de dados PostgreSQL.
+- ORM com migrations.
+- Comunicação em tempo real quando necessária.
+- Um processo separado para cronômetros, simulações anuais e tarefas demoradas.
+- Docker Compose para facilitar a execução local, se possível.
+
+Não é obrigatório usar exatamente essas bibliotecas, mas justifique uma escolha diferente.
+
+Requisitos:
+- Persistência real no banco de dados.
+- Migrations reproduzíveis.
+- Validação das entradas tanto no frontend quanto no backend.
+- Autorização verificada no backend.
+- Proteção contra acesso a servidores de que a pessoa não participa.
+- Limites contra spam, ataques de força bruta e abuso das APIs.
+- Proteção contra injeção, XSS, CSRF e acesso indevido.
+- Segredos em variáveis de ambiente.
+- Logs úteis sem senhas ou chaves secretas.
+- Backups e documentação básica de restauração.
+- Não use localStorage como banco de dados ou fonte da verdade do jogo.
+- Não confie em dados enviados pelo navegador para calcular resultados.
+- Não dependa de imagens, mapas ou scripts remotos sem documentar essa dependência.
+
+# 15. Plano de implementação — siga nesta ordem
+
+Faça o projeto passo a passo e mantenha-o executável ao final de cada etapa:
+
+ETAPA 1 — Inspeção
+- Liste a estrutura existente.
+- Identifique a tecnologia, comandos, erros e funcionalidades já implementadas.
+- Não apague arquivos úteis antes de entender sua função.
+
+ETAPA 2 — Fundação
+- Organize a aplicação.
+- Configure banco de dados e migrations.
+- Crie configuração segura por ambiente.
+- Faça a aplicação iniciar.
+
+ETAPA 3 — Contas e servidores
+- Implemente cadastro, login, sessões, criação de servidor, visibilidade, chave de acesso, entrada e permissões.
+- Teste que uma pessoa sem permissão não consegue acessar dados privados.
+
+ETAPA 4 — Países, época e mapa
+- Crie o modelo de país e as épocas.
+- Implemente dados históricos com fontes, unidades e incerteza.
+- Implemente o mapa e as limitações das fronteiras históricas.
+
+ETAPA 5 — Interface básica do jogo
+- Crie o painel, navegação, mapa, página de país e temas claro e escuro.
+- Garanta que os botões e links funcionem.
+
+ETAPA 6 — Decisões e memória
+- Implemente limite de 12 decisões por país por ano.
+- Implemente a declaração de guerra dentro do limite.
+- Implemente avaliação estruturada, validação e registro de decisões na memória.
+
+ETAPA 7 — Tempo e simulação anual
+- Implemente duração configurável do ano, participação de 50%, opção “não farei nada”, pausa e retomada pelo administrador.
+- Garanta que o processo de cronômetro continue funcionando sem depender de uma aba aberta no navegador.
+
+ETAPA 8 — Economia, diplomacia e política
+- Implemente recursos, comércio, alianças, tratados, ideologia, religião, colônias e países-fantoches em módulos separados.
+- Não apresente recursos como concluídos se forem apenas telas sem lógica real.
+
+ETAPA 9 — Guerras
+- Implemente regras de guerras simultâneas e uma guerra por ano.
+- Implemente guerras entre países controlados por jogadores, entre países sem jogador e entre jogador e país sem jogador.
+- Implemente ocupação, recuos, desgaste, suprimentos, condições de encerramento e votação de paz.
+
+ETAPA 10 — Agente de IA
+- Integre o agente configurável pelo backend.
+- Valide todas as respostas da IA.
+- Exiba claramente erros e modo alternativo.
+- Teste com chave ausente, resposta inválida e serviço indisponível.
+
+ETAPA 11 — Verificação
+- Execute compilação, testes e verificações de tipos.
+- Corrija os erros encontrados.
+- Teste os principais fluxos com pelo menos dois usuários e dois países.
+- Não finalize se a aplicação principal não iniciar.
+
+# 16. Testes obrigatórios
+
+Crie e execute testes para verificar:
+1. Criar conta, entrar e sair.
+2. Criar servidor público e privado.
+3. Entrar em servidor público e entrar em privado com chave.
+4. Impedir entrada privada sem chave.
+5. Impedir que uma pessoa sem permissão altere o servidor.
+6. Atribuir um país a cada jogador e impedir atribuir o mesmo país a dois jogadores, salvo se uma regra futura permitir.
+7. Bloquear a 13ª decisão no mesmo ano.
+8. Bloquear uma segunda declaração de guerra no mesmo ano.
+9. Impedir que um país entre em várias guerras simultâneas.
+10. Verificar a regra de participação de 50%.
+11. Verificar que “não farei nada” conta como resposta explícita e ausência de resposta não conta.
+12. Verificar pausa e retomada pelo administrador.
+13. Verificar que guerras entre países sem jogador são possíveis.
+14. Verificar que país sem jogador não perde automaticamente.
+15. Verificar ocupação e mudanças territoriais sem ultrapassar os limites definidos.
+16. Verificar votação de paz, prazo e resultado.
+17. Verificar que os recursos periódicos de países subordinados não excedem a produção disponível.
+18. Verificar que erro ou resposta inválida da IA não modifica os indicadores.
+19. Verificar que a aplicação continua funcional em celular e nos dois idiomas.
+20. Verificar que os dados históricos estão separados dos dados da simulação.
+
+Se algum teste não puder ser executado por falta de acesso ao ambiente, diga exatamente qual foi o impedimento e não declare que passou.
+
+# 17. Critérios para considerar o trabalho concluído
+
+O projeto só está concluído quando:
+- A aplicação inicia seguindo as instruções documentadas.
+- Cadastro, login, servidores, permissões e atribuição de país funcionam.
+- Os principais dados persistem em banco de dados.
+- A interface funciona em português e inglês.
+- O tema claro e o escuro funcionam.
+- O mapa deixa claras as limitações dos dados históricos.
+- Países sem jogador não perdem automaticamente.
+- As regras de guerra, limite de decisões e passagem do tempo estão implementadas e testadas.
+- As telas importantes não são apenas decorativas.
+- A compilação e os testes disponíveis foram executados e corrigidos.
+- Existe um README escrito para iniciante com instalação, configuração, execução, testes e limitações.
+
+# 18. Como apresentar o resultado
+
+Ao terminar, entregue:
+1. Um resumo simples do que foi implementado.
+2. Os comandos exatos para instalar, configurar, iniciar e testar.
+3. As variáveis de ambiente necessárias, sem incluir valores secretos reais.
+4. Quais testes foram executados e seus resultados.
+5. Quais partes estão completas, incompletas ou dependem de dados externos.
+6. Quais dados históricos têm fontes verificadas e quais estão marcados como estimativas.
+7. Uma lista curta dos próximos passos recomendados.
+
+Se você tiver acesso aos arquivos e ao terminal, faça as alterações diretamente, execute os comandos e corrija os erros. Se não tiver acesso, não finja que alterou ou compilou o projeto: explique a limitação e forneça os arquivos em partes organizadas, com instruções claras para a pessoa iniciante.

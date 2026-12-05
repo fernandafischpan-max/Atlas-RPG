@@ -1,0 +1,13 @@
+import {evaluateDecision} from './ai.js';
+import {tick} from './game.js';
+import { createServer } from 'node:http';
+import { openDb } from './db.js';
+import { createApp } from './app.js';
+import { deploymentConfig } from './deployment.js';
+const {port,host,secure,origin,dbPath}=deploymentConfig(process.env);
+const db=openDb(dbPath);
+db.prepare("UPDATE decisions SET status='review_required',assessment='Worker restarted before assessment finished; no effects applied.' WHERE status='evaluating'").run();
+const server=createServer({requestTimeout:15000,headersTimeout:10000},createApp(db,{origin,cookieSecure:secure}));server.listen(port,host,()=>console.log(`Game: ${origin}`));
+let evaluating=false;const aiTimer=setInterval(async()=>{if(evaluating)return;evaluating=true;try{await evaluateDecision(db);}catch(e){console.error('AI worker failure',e.name);}finally{evaluating=false;}},5000);
+const timer=setInterval(()=>{try{tick(db);}catch(e){console.error('Tick failure',e.code||e.name);}},1000);
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{clearInterval(timer);clearInterval(aiTimer);server.close(()=>{db.close();process.exit(0);});});

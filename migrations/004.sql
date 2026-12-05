@@ -1,0 +1,15 @@
+ALTER TABLE worlds ADD COLUMN event_chance REAL NOT NULL DEFAULT 0.005 CHECK(event_chance BETWEEN 0 AND 0.05);
+ALTER TABLE worlds ADD COLUMN events_enabled INTEGER NOT NULL DEFAULT 0 CHECK(events_enabled IN (0,1));
+ALTER TABLE worlds ADD COLUMN cycle INTEGER NOT NULL DEFAULT 0 CHECK(cycle BETWEEN 0 AND 2);
+ALTER TABLE worlds ADD COLUMN approval_rule TEXT NOT NULL DEFAULT 'eligible' CHECK(approval_rule IN ('eligible','cast'));
+ALTER TABLE votes ADD COLUMN approval_rule TEXT NOT NULL DEFAULT 'eligible';
+ALTER TABLE votes ADD COLUMN result_json TEXT;
+CREATE TABLE historical_resources(epoch INTEGER NOT NULL,entity_id TEXT NOT NULL,resource TEXT NOT NULL,unit TEXT NOT NULL,stock REAL NOT NULL CHECK(stock>=0),annual_production REAL NOT NULL CHECK(annual_production>=0),source TEXT NOT NULL,PRIMARY KEY(epoch,entity_id,resource),FOREIGN KEY(epoch,entity_id) REFERENCES historical_entities(epoch,id));
+CREATE TABLE trade_terms(agreement_id TEXT PRIMARY KEY REFERENCES agreements(id),resource TEXT NOT NULL,quantity REAL NOT NULL CHECK(quantity>0),unit TEXT NOT NULL,return_resource TEXT,return_quantity REAL,return_unit TEXT,duration INTEGER NOT NULL CHECK(duration BETWEEN 1 AND 30),remaining INTEGER NOT NULL CHECK(remaining>=0));
+CREATE TABLE deliveries(id INTEGER PRIMARY KEY,agreement_id TEXT NOT NULL REFERENCES agreements(id),year INTEGER NOT NULL,month INTEGER NOT NULL,status TEXT NOT NULL,detail TEXT NOT NULL);
+CREATE TABLE dependencies(world_id TEXT NOT NULL,subject TEXT NOT NULL,dominant TEXT NOT NULL,resource TEXT NOT NULL,unit TEXT NOT NULL,fraction REAL NOT NULL CHECK(fraction BETWEEN 0 AND 0.25),status TEXT NOT NULL CHECK(status IN ('proposed','accepted','rejected','cancelled')),PRIMARY KEY(world_id,subject),FOREIGN KEY(world_id,subject) REFERENCES world_countries(world_id,entity_id),FOREIGN KEY(world_id,dominant) REFERENCES world_countries(world_id,entity_id));
+CREATE TABLE campaigns(war_id TEXT PRIMARY KEY REFERENCES wars(id),balance REAL NOT NULL DEFAULT 0 CHECK(balance BETWEEN -100 AND 100),attacker_readiness REAL NOT NULL DEFAULT 100 CHECK(attacker_readiness BETWEEN 0 AND 100),defender_readiness REAL NOT NULL DEFAULT 100 CHECK(defender_readiness BETWEEN 0 AND 100),status TEXT NOT NULL DEFAULT 'awaiting_data');
+CREATE TABLE campaign_rounds(id INTEGER PRIMARY KEY,war_id TEXT NOT NULL REFERENCES wars(id),year INTEGER NOT NULL,balance REAL NOT NULL,detail TEXT NOT NULL);
+CREATE TABLE political_changes(id TEXT PRIMARY KEY REFERENCES decisions(id),government TEXT,ideology TEXT,religion TEXT,method TEXT NOT NULL CHECK(method IN ('constitutional','extraconstitutional')));
+CREATE TABLE world_events(id INTEGER PRIMARY KEY,world_id TEXT NOT NULL REFERENCES worlds(id),year INTEGER NOT NULL,kind TEXT NOT NULL,entity_id TEXT NOT NULL,detail TEXT NOT NULL);
+CREATE TABLE ceasefire_requests(war_id TEXT PRIMARY KEY REFERENCES wars(id),source TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('proposed','accepted','rejected')));

@@ -1,0 +1,14 @@
+ALTER TABLE worlds ADD COLUMN year_started INTEGER;
+ALTER TABLE worlds ADD COLUMN paused_at INTEGER;
+ALTER TABLE worlds ADD COLUMN vote_seconds INTEGER NOT NULL DEFAULT 86400;
+UPDATE worlds SET year_started=created_at,paused_at=CASE WHEN paused=1 THEN created_at END;
+CREATE TABLE decisions(id TEXT PRIMARY KEY,world_id TEXT NOT NULL,entity_id TEXT NOT NULL,user_id TEXT NOT NULL,year INTEGER NOT NULL,kind TEXT NOT NULL,text TEXT NOT NULL,status TEXT NOT NULL,assessment TEXT NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id));
+CREATE INDEX decisions_year ON decisions(world_id,year,entity_id);
+CREATE TABLE participation(world_id TEXT NOT NULL,year INTEGER NOT NULL,entity_id TEXT NOT NULL,user_id TEXT NOT NULL,kind TEXT NOT NULL,PRIMARY KEY(world_id,year,entity_id),FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id));
+CREATE TABLE memory(id INTEGER PRIMARY KEY,world_id TEXT NOT NULL REFERENCES worlds(id),year INTEGER NOT NULL,kind TEXT NOT NULL,detail TEXT NOT NULL,created_at INTEGER NOT NULL);
+CREATE TABLE agreements(id TEXT PRIMARY KEY,world_id TEXT NOT NULL,source TEXT NOT NULL,target TEXT NOT NULL,kind TEXT NOT NULL,terms TEXT NOT NULL,status TEXT NOT NULL,created_year INTEGER NOT NULL,FOREIGN KEY(world_id,source) REFERENCES world_countries(world_id,entity_id),FOREIGN KEY(world_id,target) REFERENCES world_countries(world_id,entity_id));
+CREATE TABLE wars(id TEXT PRIMARY KEY,world_id TEXT NOT NULL,attacker TEXT NOT NULL,defender TEXT NOT NULL,started_year INTEGER NOT NULL,status TEXT NOT NULL,rounds INTEGER NOT NULL DEFAULT 0,FOREIGN KEY(world_id,attacker) REFERENCES world_countries(world_id,entity_id),FOREIGN KEY(world_id,defender) REFERENCES world_countries(world_id,entity_id));
+CREATE TABLE votes(id TEXT PRIMARY KEY,world_id TEXT NOT NULL REFERENCES worlds(id),war_id TEXT NOT NULL REFERENCES wars(id),terms TEXT NOT NULL,deadline INTEGER NOT NULL,status TEXT NOT NULL);
+CREATE TABLE ballots(vote_id TEXT NOT NULL REFERENCES votes(id),user_id TEXT NOT NULL REFERENCES users(id),choice TEXT,PRIMARY KEY(vote_id,user_id));
+CREATE TABLE resources(world_id TEXT NOT NULL,entity_id TEXT NOT NULL,resource TEXT NOT NULL,unit TEXT NOT NULL,stock REAL NOT NULL CHECK(stock>=0),annual_production REAL NOT NULL CHECK(annual_production>=0),source TEXT NOT NULL,PRIMARY KEY(world_id,entity_id,resource),FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id));
+CREATE TABLE politics(world_id TEXT NOT NULL,entity_id TEXT NOT NULL,government TEXT,ideology TEXT,religion TEXT,PRIMARY KEY(world_id,entity_id),FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id));
