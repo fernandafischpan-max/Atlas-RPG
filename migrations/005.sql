@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS country_flags(world_id TEXT NOT NULL,entity_id TEXT NOT NULL,pattern TEXT NOT NULL CHECK(pattern IN ('horizontal','vertical','cross','diagonal')),color1 TEXT NOT NULL,color2 TEXT NOT NULL,color3 TEXT NOT NULL,PRIMARY KEY(world_id,entity_id),FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id) ON DELETE CASCADE);
