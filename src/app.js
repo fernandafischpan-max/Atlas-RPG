@@ -1,3 +1,4 @@
+import {makeFlagCache} from './flag-cache.js';
 import {gameRoute} from './game.js';
 import {initializeWorld,listCountries,countryDetails} from './history.js';
 import { randomBytes, randomUUID, createHash, scrypt, timingSafeEqual } from 'node:crypto';
@@ -7,7 +8,7 @@ import { transaction } from './db.js';
 const derive=promisify(scrypt), now=()=>Date.now(), hash=s=>createHash('sha256').update(s).digest('hex'), secret=()=>randomBytes(32).toString('base64url');
 class HttpError extends Error{constructor(status,code){super(code);this.status=status;}}
 const fail=(status,code)=>{throw new HttpError(status,code)};
-const assets=new Map([['/',['index.html','text/html; charset=utf-8']],['/app.js',['app.js','text/javascript; charset=utf-8']],['/style.css',['style.css','text/css; charset=utf-8']],['/geography.js',['geography.js','text/javascript; charset=utf-8']],['/dashboard.js',['dashboard.js','text/javascript; charset=utf-8']],['/flags.js',['flags.js','text/javascript; charset=utf-8']]].map(([path,[name,type]])=>[path,[readFileSync(new URL('../public/'+name,import.meta.url)),type]]));
+const assets=new Map([['/',['index.html','text/html; charset=utf-8']],['/app.js',['app.js','text/javascript; charset=utf-8']],['/style.css',['style.css','text/css; charset=utf-8']],['/geography.js',['geography.js','text/javascript; charset=utf-8']],['/dashboard.js',['dashboard.js','text/javascript; charset=utf-8']],['/flags.js',['flags.js','text/javascript; charset=utf-8']],['/flag-policy.js',['flag-policy.js','text/javascript; charset=utf-8']],['/ideologies.js',['ideologies.js','text/javascript; charset=utf-8']],['/tutorial.js',['tutorial.js','text/javascript; charset=utf-8']],['/country-profile.js',['country-profile.js','text/javascript; charset=utf-8']]].map(([path,[name,type]])=>[path,[readFileSync(new URL('../public/'+name,import.meta.url)),type]]));
 async function body(req){if(req.headers['content-type']?.split(';')[0]!=='application/json')fail(415,'json_required');let size=0,chunks=[];for await(const chunk of req){size+=chunk.length;if(size>16384)fail(413,'too_large');chunks.push(chunk);}try{const data=JSON.parse(Buffer.concat(chunks));if(!data||typeof data!=='object'||Array.isArray(data))throw Error();return data;}catch{fail(400,'invalid_json');}}
 function credentials(b){const email=typeof b.email==='string'?b.email.trim().toLowerCase():'';if(email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||typeof b.password!=='string'||b.password.length<12||b.password.length>128)fail(400,'invalid_credentials_format');return email;}
 async function passwordHash(password,salt=randomBytes(16).toString('hex')){const key=await derive(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024});return salt+':'+key.toString('hex');}
@@ -15,7 +16,7 @@ async function verify(password,stored){const expected=stored||'0'.repeat(32)+':'
 function settings(b){const name=typeof b.name==='string'?b.name.trim():'';if(name.length<3||name.length>80||!['public','private'].includes(b.visibility)||![1914,1933,1962,2000].includes(b.epoch)||!Number.isInteger(b.yearSeconds)||b.yearSeconds<60||b.yearSeconds>31536000)fail(400,'invalid_world');return name;}
 const worldFields='w.id,w.name,w.owner_id,w.visibility,w.epoch,w.current_year,w.year_seconds,w.paused,w.created_at';
 export function createApp(db,{origin,cookieSecure=false}={}){
- const rates=new Map();let activeAuth=0;
+ const rates=new Map();let activeAuth=0;const getFlag=makeFlagCache(db);
  function limit(req,kind,max){const key=(req.socket.remoteAddress||'unknown')+':'+kind,t=now();if(rates.size>10000){for(const [k,v] of rates)if(v.until<=t)rates.delete(k);if(rates.size>10000)fail(503,'busy');}let r=rates.get(key);if(!r||r.until<=t){r={count:0,until:t+60000};rates.set(key,r);}if(++r.count>max)fail(429,'rate_limit');}
  function session(req){const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('sid='))?.slice(4);return token&&/^[\w-]{43}$/.test(token)?db.prepare('SELECT u.id,u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?').get(hash(token),now()):null;}
  function cookie(res,token,age){res.setHeader('Set-Cookie',`sid=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${cookieSecure?'; Secure':''}`);}
@@ -26,6 +27,7 @@ export function createApp(db,{origin,cookieSecure=false}={}){
  const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
  try{const path=new URL(req.url,'http://local').pathname,method=req.method;
  if(method==='GET'&&path==='/healthz'){db.prepare('SELECT 1').get();return send(200,{ok:true});}
+ if(method==='GET'&&/^\/flags\/[a-z]{2}\.png$/.test(path)){limit(req,'flags',500);const data=await getFlag(path.slice(7,9));if(!data)return send(404,{error:'flag_unavailable'});res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});res.end(data);return;}
  limit(req,'all',240);
  if(method==='GET'&&assets.has(path)){const [data,type]=assets.get(path);res.writeHead(200,{'Content-Type':type});res.end(data);return;}
  if(!path.startsWith('/api/'))fail(404,'not_found');

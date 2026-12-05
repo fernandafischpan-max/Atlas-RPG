@@ -1,6 +1,6 @@
 {
   "name": "geopolitica-historica",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "test": "node --test",
-    "check": "node --check src/server.js && node --check src/app.js && node --check src/db.js && node --check src/history.js && node --check data/catalog.mjs && node --check scripts/import-history.mjs && node --check public/app.js && node --check src/game.js && node --check src/ai.js && node --check src/simulation.js && node --check scripts/backup.mjs && node --check src/deployment.js && node --check public/dashboard.js && node --check public/geography.js && node --check src/atlas-data.js && node --check src/estimates.js && node --check public/flags.js",
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/db.js && node --check src/history.js && node --check data/catalog.mjs && node --check scripts/import-history.mjs && node --check public/app.js && node --check src/game.js && node --check src/ai.js && node --check src/simulation.js && node --check scripts/backup.mjs && node --check src/deployment.js && node --check public/dashboard.js && node --check public/geography.js && node --check src/atlas-data.js && node --check src/estimates.js && node --check public/flags.js && node --check src/flag-cache.js && node --check public/flag-policy.js && node --check public/tutorial.js && node --check public/ideologies.js && node --check public/country-profile.js",
     "backup": "node scripts/backup.mjs"
   }
 }
