@@ -93,3 +93,6 @@ Veja [HOSPEDAGEM.md](HOSPEDAGEM.md) para publicação em Railway com volume pers
 
 ## Hospedagem online
 Consulte [HOSPEDAGEM.md](HOSPEDAGEM.md) para publicar o beta privado.
+
+### RC5 — cobertura do cenário
+A aba de país **Cenário completo** contém 14 valores por entidade, com método e fonte. Parâmetros fictícios não são dados históricos e não alteram a partida. Consulte `ATLAS-RC5.md`.
