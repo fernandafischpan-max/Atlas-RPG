@@ -28,7 +28,7 @@ export function createApp(db,{origin,cookieSecure=false}={}){
  const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
  try{const path=new URL(req.url,'http://local').pathname,method=req.method;
  if(method==='GET'&&path==='/healthz'){db.prepare('SELECT 1').get();return send(200,{ok:true});}
- if(method==='GET'&&/^\/flags\/[a-z]{2}\.png$/.test(path)){limit(req,'flags',500);const data=await getFlag(path.slice(7,9));if(!data)return send(404,{error:'flag_unavailable'});res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});res.end(data);return;}
+ if(method==='GET'&&/^\/flags\/(?:[a-z]{2}|s[36])\.png$/.test(path)){limit(req,'flags',500);const data=await getFlag(path.slice(7,9));if(!data)return send(404,{error:'flag_unavailable'});res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});res.end(data);return;}
  limit(req,'all',240);
  if(method==='GET'&&assets.has(path)){const [data,type]=assets.get(path);res.writeHead(200,{'Content-Type':type});res.end(data);return;}
  if(!path.startsWith('/api/'))fail(404,'not_found');
