@@ -1,0 +1,7 @@
+CREATE TABLE server_profiles(world_id TEXT NOT NULL,user_id TEXT NOT NULL,nickname TEXT NOT NULL,nickname_key TEXT NOT NULL,PRIMARY KEY(world_id,user_id),UNIQUE(world_id,nickname_key),FOREIGN KEY(world_id,user_id) REFERENCES members(world_id,user_id) ON DELETE CASCADE);
+CREATE TABLE country_identity(world_id TEXT NOT NULL,entity_id TEXT NOT NULL,leader TEXT NOT NULL,updated_year INTEGER NOT NULL,PRIMARY KEY(world_id,entity_id),FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id));
+ALTER TABLE political_changes ADD COLUMN leader TEXT;
+CREATE TABLE annual_snapshots(world_id TEXT NOT NULL,year INTEGER NOT NULL,entity_id TEXT NOT NULL,metric TEXT NOT NULL,value REAL,unit TEXT NOT NULL,confidence TEXT NOT NULL,PRIMARY KEY(world_id,year,entity_id,metric),FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id));
+CREATE TABLE annual_reports(world_id TEXT NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,year INTEGER NOT NULL,previous_year INTEGER NOT NULL,report TEXT NOT NULL,PRIMARY KEY(world_id,year));
+CREATE TABLE country_presentation(world_id TEXT NOT NULL,entity_id TEXT NOT NULL,leader TEXT,government TEXT,ideology TEXT,updated_year INTEGER NOT NULL,PRIMARY KEY(world_id,entity_id),FOREIGN KEY(world_id,entity_id) REFERENCES world_countries(world_id,entity_id));
+CREATE TABLE annual_snapshot_runs(world_id TEXT NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,year INTEGER NOT NULL,PRIMARY KEY(world_id,year));
