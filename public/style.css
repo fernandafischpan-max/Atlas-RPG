@@ -20,3 +20,18 @@ input[type=checkbox]{width:auto;margin-right:.5rem}details{margin:1rem 0}summary
 .atlas-mapbox{border-radius:14px;box-shadow:0 8px 22px #0002}.atlas-ocean{fill:#aed9ee}html.dark .atlas-ocean{fill:#173d54}html.dark .atlas-land{fill:#48616d}.atlas-territory{stroke:#edf5f8;stroke-width:.9}.atlas-dot{stroke:#182b3e;stroke-width:1.3}.atlas-dot:hover,.atlas-territory:hover{stroke:#f8cf62;stroke-width:2}.atlas-selected{stroke:#ffd65c!important;stroke-width:2.5!important}.atlas-conflict{stroke:#ff504b!important;stroke-width:2}.country-flag{filter:saturate(1.12);flex-shrink:0}.atlas-flag-preview{filter:saturate(1.12);min-width:100px}.annual-report{border-left:4px solid var(--accent);margin:.8rem 0}.annual-report h2{margin:.25rem 0 .7rem}.annual-report .atlas-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.country-kpi strong{font-size:clamp(.9rem,1.6vw,1.35rem);overflow-wrap:anywhere}.country-data-tabs{flex-wrap:wrap}.series-chart{border:1px solid var(--line);border-radius:10px;padding:.65rem;margin:.65rem 0}.series-chart svg{display:block;width:100%;max-height:180px}.chart-axis{stroke:var(--muted);stroke-width:1}.chart-line{stroke:var(--accent);stroke-width:2.5}.chart-point{fill:var(--accent);stroke:var(--panel);stroke-width:1.2}.atlas-country-list button{border-left:3px solid var(--accent)}.game-nav{position:sticky;top:0;z-index:4;background:var(--bg)}.world-toolbar{padding:.35rem 0}.annual-report details{margin-top:.5rem}.annual-report p{overflow-wrap:anywhere}@media(max-width:560px){.annual-report .atlas-stats{grid-template-columns:1fr}.game-nav button{padding:.6rem}.atlas-flag-preview{min-width:85px}.country-kpi strong{font-size:1rem}}
 .display-identity{border:1px solid var(--line);border-radius:8px;padding:.65rem;margin:.65rem 0;background:var(--bg)}.number-words{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
 .chart-label{fill:var(--ink);font-size:11px}
+
+/* RC6 — distinct map reference outlines and territorial pattern legend. */
+.atlas-reference-fallback{stroke:#dce7ec;stroke-dasharray:2.8 2;stroke-width:.85;}
+.atlas-territory-legend{display:flex;flex-wrap:wrap;gap:.55rem 1rem;margin-top:.55rem;line-height:1.4}
+.atlas-legend-item{display:inline-flex;align-items:center;gap:.45rem;max-width:100%}
+.atlas-legend-sample{width:26px;height:15px;flex:none;border:1px solid #a5b8c6;border-radius:2px;background:#587d99}
+.atlas-legend-sample.conflict{border:2px solid #ff504b}
+.atlas-legend-sample.advance{background-color:#587d99;background-image:repeating-linear-gradient(90deg,transparent 0 9px,#587d99 9px 13px),repeating-linear-gradient(0deg,#587d99 0 4px,#e7c96e 4px 6px)}
+.atlas-legend-sample.occupied{background:repeating-linear-gradient(45deg,#587d99 0 4px,#e7c96e 4px 7px)}
+.atlas-legend-sample.annexed{background:repeating-linear-gradient(0deg,#587d99 0 4px,#e7c96e 4px 7px)}
+.atlas-nation-swatch{width:9px;height:16px;border-radius:3px;flex:none;border:1px solid #8ea1b0}
+.atlas-annexed{stroke:#e7c96e;stroke-width:1.7}
+.atlas-occupied{stroke:#d0a1ff;stroke-width:1.7}
+
+.atlas-country-list button span:nth-child(2){flex:none}.atlas-country-list button .atlas-country-name{flex:1;min-width:0}

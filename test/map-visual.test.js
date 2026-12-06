@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {nationColor,territoryVisual,referenceFallback} from '../public/dashboard.js';
+import {catalogue,epochs} from '../data/catalog.mjs';
+import {geographicReference,locations} from '../public/geography.js';
+const c=(entity_id,extra={})=>({entity_id,...extra});
+test('country marker and polygon share deterministic color; war is a separate state',()=>{const a=territoryVisual(c('BR'));const b=territoryVisual(c('BR'),[],true);assert.equal(a.base,nationColor('BR'));assert.equal(b.base,a.base);assert.equal(b.status,'normal');assert.equal(b.war,true);});
+test('campaign advance is virtual and distinct from occupation and approved annexation',()=>{const z=[{entity_id:'BR',controller:'US',zones:4,total:10}];const a=territoryVisual(c('BR'),z,true);assert.equal(a.status,'advance');assert.equal(a.zones,4);assert.equal(a.total,10);assert.equal(a.controllerColor,nationColor('US'));assert.equal(territoryVisual(c('BR',{territorial_status:'occupied',territorial_controller:'US'}),z,true).status,'occupied');assert.equal(territoryVisual(c('BR',{territorial_status:'transferred',territorial_controller:'US'}),z).status,'transferred');assert.equal(territoryVisual(c('BR'),[{...z[0],zones:0}]).status,'normal');assert.equal(territoryVisual(c('BR'),[{...z[0],zones:30}]).zones,10);});
+test('modern fallback only fills matching unmapped entities and preserves historical shapes',()=>{const ref=[['BR','Brazil','M0 0'],['US','US','M1 1'],['RU','Russia','M2 2']];assert.deepEqual(referenceFallback([c('BR'),c('US'),c('SU')],new Set(['BR']),ref).map(x=>x[0]),['US']);for(const year of epochs){const rows=catalogue(year).map(x=>c(x.id));const fallback=referenceFallback(rows,[],geographicReference);assert.ok(fallback.length>50);for(const r of rows)assert.ok(fallback.some(x=>x[0]===r.entity_id)||locations[r.entity_id]);}});
